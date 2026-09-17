@@ -14,7 +14,7 @@ frameworks/base/services/core/java/com/android/server/wm/DisplayRotation.java is
 
 **Current research direction:** The investigation therefore moves from the general rotation policy toward the media playback subsystem. The remaining question is how the system can reliably determine that a **video is actively playing,** rather than merely detecting that some media (such as music or audio) is playing. Android's media/session and playback-state mechanisms will therefore be investigated before selecting the final integration point.
 
-**MediaSession and PlaybackState**
+## MediaSession and PlaybackState
 
 The investigation first examined Android's media session framework, including MediaSessionRecord, MediaController, MediaSessionManager, and MediaMetadata. MediaSessionRecord maintains playback states such as STATE_PLAYING, but these states represent general media playback and do not distinguish video playback from audio playback. MediaMetadata provides information such as title, artist, and duration, but no direct video-content indicator was identified in this AOSP version. Therefore, MediaSession and PlaybackState alone cannot reliably determine whether a video is actively playing.
 
