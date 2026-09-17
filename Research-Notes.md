@@ -1,7 +1,7 @@
-# # RotationPolicy
+## RotationPolicy
 frameworks/base/core/java/com/android/internal/view/RotationPolicy.java provides helper functions for configuring the Android display rotation policy. It determines whether rotation is locked using Settings.System.ACCELEROMETER_ROTATION and communicates with the WindowManager service through IWindowManager.freezeRotation() and thawRotation(). The class does not directly handle sensor orientation or media playback, suggesting that the context-aware video condition should be integrated at a deeper rotation-decision point rather than directly into RotationPolicy.
 
-# # PhoneWindowManager:
+## PhoneWindowManager
 frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java is involved in the system's rotation update flow, but in this AOSP version it does not contain the main rotation-decision logic. Instead, it maintains a reference to DisplayRotation through mDefaultDisplayRotation and delegates rotation updates through updateRotation(). This indicates that the context-aware rotation condition should be investigated further within DisplayRotation rather than implemented directly in PhoneWindowManager.
 
 **DisplayContent:** 
