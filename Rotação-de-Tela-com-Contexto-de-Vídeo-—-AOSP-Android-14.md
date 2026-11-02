@@ -65,3 +65,43 @@ A principal lição foi:
 > Uma chamada executada não significa necessariamente que a mudança visual esperada foi aplicada.
 
 Foi necessário investigar o caminho completo entre o evento de reprodução, a solicitação de orientação e o gerenciamento do display.
+## 4. Arquitetura da Solução
+
+A arquitetura conecta a detecção de eventos de reprodução à comunicação com o Window Manager.
+
+### 4.1 Fluxo Geral
+
+```text
+Player / Evento de Reprodução
+          |
+          v
+PlaybackActivityMonitor
+          |
+          v
+VideoPlaybackStateService
+          |
+          | Notificação pelo listener
+          v
+WindowManagerService
+          |
+          v
+DisplayContent
+          |
+          v
+DisplayRotation
+          |
+          v
+Orientação do Display
+
+### 4.2 Responsabilidades dos Componentes
+
+| Componente | Responsabilidade |
+|---|---|
+| `PlaybackActivityMonitor` | Receber eventos de atividade dos players. |
+| `VideoPlaybackStateService` | Manter e propagar o estado de reprodução de vídeo e notificar o listener. |
+| `IWindowManager.aidl` | Declarar a interface de comunicação com o Window Manager. |
+| `WindowManagerService` | Receber a solicitação e encaminhar o controle de rotação. |
+| `DisplayContent` | Encaminhar a solicitação ao gerenciamento de rotação do display. |
+| `DisplayRotation` | Controlar a política de orientação do display. |
+
+Os componentes possuem responsabilidades distintas. O monitor de reprodução identifica eventos; o serviço de estado comunica as mudanças; e o Window Manager encaminha a solicitação ao fluxo responsável pela orientação.
