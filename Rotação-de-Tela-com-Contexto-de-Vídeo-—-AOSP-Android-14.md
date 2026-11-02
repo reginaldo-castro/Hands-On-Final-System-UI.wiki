@@ -186,3 +186,52 @@ O método realiza duas operações principais:
 2. Verifica se existe um listener registrado e, em caso positivo, envia a notificação com o estado atualizado.
 
 Esse mecanismo permite que o componente responsável pelo gerenciamento de janelas receba as mudanças de estado e encaminhe a solicitação de orientação correspondente.
+### 5.3 Comunicação com o Window Manager
+
+Para permitir que o estado de reprodução de vídeo seja comunicado ao gerenciamento de janelas, foi utilizada a interface `IWindowManager.aidl`.
+
+Esse arquivo define os métodos disponíveis para a comunicação entre os componentes do sistema e o `WindowManagerService`.
+
+Foi adicionada a seguinte declaração à interface:
+
+```java
+void setVideoRotation(boolean enable);
+```
+
+O parâmetro `enable` indica se a rotação contextual baseada na reprodução de vídeo deve ser ativada:
+
+- `true`: solicita a orientação Landscape.
+- `false`: solicita a orientação Portrait.
+
+Essa interface permite que a solicitação seja encaminhada ao `WindowManagerService`, responsável por integrar a mudança ao fluxo de gerenciamento de orientação do display.
+### 5.4 WindowManagerService
+
+O `WindowManagerService` recebe a solicitação de rotação por meio da interface `IWindowManager.aidl`.
+
+Sua responsabilidade nesse fluxo é tratar a solicitação recebida e encaminhá-la ao componente responsável pelo gerenciamento da orientação do display.
+
+A integração permite que o estado de reprodução comunicado pela camada de mídia chegue ao fluxo de gerenciamento de janelas.
+
+O `WindowManagerService` atua, portanto, como ponto de comunicação entre a solicitação de rotação e os componentes internos responsáveis por aplicá-la.
+### 5.5 DisplayContent
+
+O `DisplayContent` participa do fluxo de gerenciamento de orientação do display no Android.
+
+Após receber a solicitação encaminhada pelo `WindowManagerService`, esse componente participa do encaminhamento do controle de orientação para o `DisplayRotation`.
+
+Essa integração permite que a solicitação de rotação contextual alcance o componente responsável por avaliar e controlar a política de orientação do display.
+
+Assim, o `DisplayContent` atua como parte da ligação entre o gerenciamento de janelas e o controle de rotação.
+### 5.6 DisplayRotation
+
+O `DisplayRotation`, localizado em `frameworks/base/services/core/java/com/android/server/wm/`, é responsável pelo gerenciamento da política de rotação do display.
+
+Neste projeto, esse componente foi adaptado para considerar também o estado de reprodução de vídeo.
+
+Foi introduzida a variável `mVideoPlaying`, utilizada para armazenar essa informação, juntamente com um método para atualizar seu valor.
+
+Quando o estado é atualizado, o método solicita uma nova avaliação da orientação por meio de `updateOrientation()`.
+
+A lógica também considera o estado de reprodução no método `rotationForOrientation()`, permitindo que a política de orientação leve em conta se um vídeo está sendo reproduzido.
+
+Dessa forma, o `DisplayRotation` integra o estado de reprodução ao fluxo de decisão da orientação do display, relacionando a reprodução de vídeo às solicitações de Landscape ou Portrait.
