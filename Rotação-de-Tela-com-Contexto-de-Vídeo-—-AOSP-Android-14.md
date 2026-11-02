@@ -95,13 +95,11 @@ Orientação do Display
 
 ### 4.2 Responsabilidades dos Componentes
 
-| Componente | Responsabilidade |
-|---|---|
-| `PlaybackActivityMonitor` | Receber eventos de atividade dos players. |
-| `VideoPlaybackStateService` | Manter e propagar o estado de reprodução de vídeo e notificar o listener. |
-| `IWindowManager.aidl` | Declarar a interface de comunicação com o Window Manager. |
-| `WindowManagerService` | Receber a solicitação e encaminhar o controle de rotação. |
-| `DisplayContent` | Encaminhar a solicitação ao gerenciamento de rotação do display. |
-| `DisplayRotation` | Controlar a política de orientação do display. |
+- **PlaybackActivityMonitor:** Receber eventos de atividade dos players.
+- **VideoPlaybackStateService:** Manter e propagar o estado de reprodução de vídeo e notificar o listener.
+- **IWindowManager.aidl:** Declarar a interface de comunicação com o Window Manager.
+- **WindowManagerService:** Receber a solicitação e encaminhar o controle de rotação.
+- **DisplayContent:** Encaminhar a solicitação ao gerenciamento de rotação do display.
+- **DisplayRotation:** Controlar a política de orientação do display.
 
 Os componentes possuem responsabilidades distintas. O monitor de reprodução identifica eventos; o serviço de estado comunica as mudanças; e o Window Manager encaminha a solicitação ao fluxo responsável pela orientação.
