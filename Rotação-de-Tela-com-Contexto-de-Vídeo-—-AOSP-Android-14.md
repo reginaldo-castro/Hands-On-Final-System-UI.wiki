@@ -103,3 +103,21 @@ Orientação do Display
 - **DisplayRotation:** Controlar a política de orientação do display.
 
 Os componentes possuem responsabilidades distintas. O monitor de reprodução identifica eventos; o serviço de estado comunica as mudanças; e o Window Manager encaminha a solicitação ao fluxo responsável pela orientação.
+## 5. Implementação
+
+### 5.1 PlaybackActivityMonitor
+
+O arquivo `PlaybackActivityMonitor.java`, localizado em `frameworks/base`, faz parte da camada de áudio e mídia do Android.
+
+Durante o desenvolvimento, esse componente foi utilizado como ponto de observação dos eventos de atividade dos players.
+
+Entre os eventos investigados estão:
+
+- `PLAYER_STATE_STARTED`
+- `PLAYER_STATE_PAUSED`
+- `PLAYER_STATE_STOPPED`
+- `PLAYER_STATE_RELEASED`
+
+Esses eventos permitem identificar mudanças no ciclo de reprodução do player.
+
+A implementação utiliza essas informações para alimentar o fluxo de estado de vídeo. O comportamento exato depende dos eventos recebidos e do tratamento implementado no código.
