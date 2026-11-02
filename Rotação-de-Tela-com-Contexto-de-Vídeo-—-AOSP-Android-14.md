@@ -26,3 +26,42 @@ O trabalho envolve duas responsabilidades principais:
 2. Comunicar essas mudanças ao gerenciamento de janelas para solicitar a orientação correspondente.
 
 A solução proposta utiliza componentes da camada de mídia, um serviço de estado de reprodução e o fluxo de comunicação com o Window Manager.
+## 3. Investigação e Abordagens Iniciais
+
+Durante o desenvolvimento, foram investigadas diferentes partes do AOSP para identificar um mecanismo confiável de detecção da reprodução de vídeo e um caminho adequado para controlar a orientação.
+
+### 3.1 MediaPlayerService e NuPlayer
+
+Inicialmente, foram explorados componentes da camada de mídia, incluindo MediaPlayerService e NuPlayer, para consultar o estado de reprodução.
+
+A abordagem foi compilada, mas, durante os testes com Gallery, a consulta retornava `videoPlaying=false` mesmo enquanto o vídeo estava sendo reproduzido.
+
+Por esse motivo, essa consulta não forneceu, nos testes realizados, o estado necessário para controlar a rotação.
+
+### 3.2 MediaSession
+
+Também foi investigado o uso de sessões de mídia.
+
+Foi possível identificar a sessão associada ao Gallery, mas a identificação da sessão, isoladamente, não resolveu a obtenção do estado necessário para a política de rotação.
+
+### 3.3 Política de Orientação do Android
+
+Foram analisados componentes e métodos responsáveis pelo gerenciamento de orientação, incluindo:
+
+- `PhoneWindowManager`
+- `rotationForOrientation()`
+- `DisplayRotation`
+
+Essa investigação ajudou a compreender a separação entre a detecção de um evento de mídia e a aplicação de uma solicitação de orientação ao display.
+
+### 3.4 Problema com setUserRotation()
+
+Durante os testes, chamadas manuais pelo Binder/ADB para solicitar a rotação funcionaram. Entretanto, a chamada automática por `setUserRotation()` não produzia o resultado esperado naquele caminho.
+
+A investigação indicou que o fluxo do display padrão podia passar pelo Settings Provider, gravar a configuração e retornar, deixando a aplicação efetiva da orientação dependente do restante do fluxo do sistema.
+
+A principal lição foi:
+
+> Uma chamada executada não significa necessariamente que a mudança visual esperada foi aplicada.
+
+Foi necessário investigar o caminho completo entre o evento de reprodução, a solicitação de orientação e o gerenciamento do display.
