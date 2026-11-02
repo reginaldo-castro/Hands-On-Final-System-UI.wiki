@@ -1,6 +1,6 @@
 <html>
 <body>
-<!--StartFragment--><html><head></head><body><h1><span>Rotação de Tela com Contexto de Vídeo — AOSP Android 14</span></h1><h2><span>1. Visão Geral</span></h2><p><span>Este projeto tem como objetivo implementar uma solução de rotação contextual de tela no Android Open Source Project (AOSP), considerando o estado da reprodução de vídeo.</span></p><p><span>A proposta consiste em integrar eventos de reprodução de mídia ao gerenciamento de orientação do sistema operacional, permitindo que a orientação do display seja solicitada de acordo com o estado do vídeo.</span></p><h3><span>1.1 Comportamento Esperado</span></h3>
+<!--StartFragment--><html><head></head><body><h2><span>1. Visão Geral</span></h2><p><span>Este projeto tem como objetivo implementar uma solução de rotação contextual de tela no Android Open Source Project (AOSP), considerando o estado da reprodução de vídeo.</span></p><p><span>A proposta consiste em integrar eventos de reprodução de mídia ao gerenciamento de orientação do sistema operacional, permitindo que a orientação do display seja solicitada de acordo com o estado do vídeo.</span></p><h3><span>1.1 Comportamento Esperado</span></h3>
 Estado do vídeo | Orientação solicitada
 -- | --
 Reprodução iniciada (STARTED) | Landscape
