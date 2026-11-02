@@ -92,6 +92,7 @@ DisplayRotation
           |
           v
 Orientação do Display
+```
 
 ### 4.2 Responsabilidades dos Componentes
 
