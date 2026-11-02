@@ -1,13 +1,18 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h2><span>1. Visão Geral</span></h2><p><span>Este projeto tem como objetivo implementar uma solução de rotação contextual de tela no Android Open Source Project (AOSP), considerando o estado da reprodução de vídeo.</span></p><p><span>A proposta consiste em integrar eventos de reprodução de mídia ao gerenciamento de orientação do sistema operacional, permitindo que a orientação do display seja solicitada de acordo com o estado do vídeo.</span></p><h3><span>1.1 Comportamento Esperado</span></h3>
-Estado do vídeo | Orientação solicitada
--- | --
-Reprodução iniciada (STARTED) | Landscape
-Reprodução pausada (PAUSED) | Portrait
-Reprodução parada (STOPPED) | Portrait
-Player liberado (RELEASED) | Portrait
+## 1. Visão Geral
 
-<p><span>Os logs observados durante a validação incluíram mensagens relacionadas a:</span></p><ul><li><p><code><span>VIDEO STARTED</span></code></p></li><li><p><span>Atualização do estado para </span><code><span>true</span></code></p></li><li><p><span>Presença do listener registrado</span></p></li><li><p><span>Chamada do listener</span></p></li><li><p><span>Solicitação de Landscape</span></p></li><li><p><span>Notificação de mudança durante a pausa e solicitação de Portrait</span></p></li></ul><p><span>Essas evidências ajudaram a confirmar que o evento de reprodução chegava ao mecanismo de notificação e que a solicitação de orientação percorria o fluxo implementado.</span></p><h3><span>7.2 Limitações dos Testes</span></h3><p><span>Os resultados descritos são referentes aos cenários testados com Gallery.</span></p><p><span>Ainda não se deve afirmar que o comportamento foi validado em todos os aplicativos de vídeo. Aplicativos diferentes podem utilizar mecanismos de reprodução distintos.</span></p><p><span>Também é necessário testar separadamente o comportamento quando:</span></p><ul><li><p><span>A rotação automática está ativada.</span></p></li><li><p><span>A rotação automática está desativada ou bloqueada.</span></p></li><li><p><span>O aplicativo solicita explicitamente uma orientação.</span></p></li><li><p><span>O vídeo é reproduzido em outros aplicativos.</span></p></li></ul><p><span>Esses cenários devem ser registrados conforme os testes efetivamente realizados.</span></p><h2><span>8. Próximas Etapas</span></h2><ol start="1"><li><p><span>Realizar o port para o Moto G100.</span></p></li><li><p><span>Testar os cenários de início, pausa, parada e encerramento da reprodução.</span></p></li><li><p><span>Repetir os testes em outros aplicativos de vídeo.</span></p></li><li><p><span>Verificar o comportamento com a rotação automática ativada e desativada.</span></p></li><li><p><span>Avaliar como solicitações explícitas de orientação dos aplicativos interagem com a política contextual.</span></p></li><li><p><span>Atualizar esta documentação com os resultados dos testes adicionais.</span></p></li></ol><h2><span>9. Conclusão</span></h2><p><span>O projeto investigou diferentes pontos do AOSP para relacionar a reprodução de vídeo à orientação da tela.</span></p><p><span>As abordagens iniciais envolveram a camada de mídia, as sessões de mídia e a política de orientação. Durante a investigação, foi identificado que detectar uma sessão ou executar uma chamada de controle não era suficiente para garantir o resultado esperado.</span></p><p><span>A solução desenvolvida conecta os eventos recebidos por PlaybackActivityMonitor ao VideoPlaybackStateService, que notifica o listener. A solicitação é então encaminhada pelo WindowManagerService e pelos componentes de gerenciamento do display.</span></p><p><span>Nos cenários testados com Gallery, o início da reprodução solicitou Landscape, enquanto a pausa e a parada solicitaram Portrait.</span></p><p><span>O port para o Moto G100 e a validação em aplicativos de terceiros, como YouTube e outros reprodutores de vídeo, permanecem como próximas etapas para ampliar a cobertura e determinar os limites de compatibilidade da implementação.</span></p></body></html><!--EndFragment-->
-</body>
-</html>
+Este projeto tem como objetivo implementar uma solução de rotação contextual de tela no Android Open Source Project (AOSP), considerando o estado da reprodução de vídeo.
+
+A proposta consiste em integrar eventos de reprodução de mídia ao gerenciamento de orientação do sistema operacional, permitindo que a orientação do display seja solicitada de acordo com o estado do vídeo.
+
+### 1.1 Comportamento Esperado
+
+| Estado do vídeo | Orientação solicitada |
+|---|---|
+| Reprodução iniciada (`STARTED`) | Landscape |
+| Reprodução pausada (`PAUSED`) | Portrait |
+| Reprodução parada (`STOPPED`) | Portrait |
+| Player liberado (`RELEASED`) | Portrait |
+
+O desenvolvimento foi realizado na árvore AOSP Android 14, envolvendo componentes da camada de mídia e do gerenciamento de janelas e orientação do display.
+
+**Estado da validação:** Os cenários descritos foram testados com o aplicativo Gallery. A compatibilidade com YouTube e outros aplicativos ainda precisa ser validada.
