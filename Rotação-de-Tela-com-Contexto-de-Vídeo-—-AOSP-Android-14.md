@@ -80,7 +80,12 @@ PlaybackActivityMonitor
           v
 VideoPlaybackStateService
           |
-          | Notificação pelo listener
+          v
+VideoRotationListener
+          |
+          v
+IWindowManager.aidl
+          |
           v
 WindowManagerService
           |
@@ -235,7 +240,7 @@ Quando o estado é atualizado, o método solicita uma nova avaliação da orient
 A lógica também considera o estado de reprodução no método `rotationForOrientation()`, permitindo que a política de orientação leve em conta se um vídeo está sendo reproduzido.
 
 Dessa forma, o `DisplayRotation` integra o estado de reprodução ao fluxo de decisão da orientação do display, relacionando a reprodução de vídeo às solicitações de Landscape ou Portrait.
-## 6. Arquivos Modificados
+## 6. Arquivos Envolvidos no Desenvolvimento
 
 Esta seção apresenta os arquivos relacionados ao desenvolvimento da solução de rotação contextual de tela. Eles estão organizados de acordo com os principais projetos do AOSP envolvidos no trabalho.
 
