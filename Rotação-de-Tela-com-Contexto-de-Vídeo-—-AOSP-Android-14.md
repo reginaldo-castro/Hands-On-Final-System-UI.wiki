@@ -235,3 +235,116 @@ Quando o estado é atualizado, o método solicita uma nova avaliação da orient
 A lógica também considera o estado de reprodução no método `rotationForOrientation()`, permitindo que a política de orientação leve em conta se um vídeo está sendo reproduzido.
 
 Dessa forma, o `DisplayRotation` integra o estado de reprodução ao fluxo de decisão da orientação do display, relacionando a reprodução de vídeo às solicitações de Landscape ou Portrait.
+## 6. Arquivos Modificados
+
+Esta seção apresenta os arquivos relacionados ao desenvolvimento da solução de rotação contextual de tela. Eles estão organizados de acordo com os principais projetos do AOSP envolvidos no trabalho.
+
+### 6.1 frameworks/av
+
+Foram investigados componentes da camada de mídia responsáveis pelo gerenciamento dos players e pela reprodução de conteúdo audiovisual.
+
+**Arquivos envolvidos durante o desenvolvimento:**
+
+- `media/libmedia/IMediaPlayerService.cpp`
+- `media/libmedia/include/media/IMediaPlayerService.h`
+- `media/libmediaplayerservice/MediaPlayerService.cpp`
+- `media/libmediaplayerservice/MediaPlayerService.h`
+- `media/libmediaplayerservice/include/MediaPlayerInterface.h`
+- `media/libmediaplayerservice/nuplayer/NuPlayer.cpp`
+- `media/libmediaplayerservice/nuplayer/NuPlayerDriver.cpp`
+- `media/libmediaplayerservice/nuplayer/include/nuplayer/NuPlayer.h`
+- `media/libmediaplayerservice/nuplayer/include/nuplayer/NuPlayerDriver.h`
+
+### 6.2 frameworks/base
+
+Este projeto concentra os componentes relacionados ao gerenciamento de atividades de reprodução, à comunicação com o Window Manager e à política de orientação do display.
+
+**Arquivos envolvidos durante o desenvolvimento:**
+
+- `core/java/android/view/IWindowManager.aidl`
+- `services/core/java/com/android/server/audio/PlaybackActivityMonitor.java`
+- `services/core/java/com/android/server/audio/VideoPlaybackStateService.java`
+- `services/core/java/com/android/server/display/DisplayControl.java`
+- `services/core/java/com/android/server/wm/DisplayContent.java`
+- `services/core/java/com/android/server/wm/DisplayRotation.java`
+- `services/core/java/com/android/server/wm/WindowManagerService.java`
+- `services/core/jni/Android.bp`
+- `services/core/jni/com_android_server_display_DisplayControl.cpp`
+
+**Observação:** O arquivo `VideoPlaybackStateService.java` foi criado durante o desenvolvimento da solução.
+
+A lista inclui arquivos analisados e envolvidos nas diferentes abordagens investigadas. Para identificar precisamente quais foram alterados na versão final, é necessário conferir o diff da branch utilizada na entrega.
+## 7. Testes e Validação
+
+Os testes iniciais foram realizados com o aplicativo Gallery, utilizando diferentes estados do ciclo de reprodução de vídeo para verificar as solicitações de orientação da tela.
+
+### 7.1 Cenários Testados
+
+| Cenário | Evento recebido | Orientação esperada | Resultado observado |
+|---|---|---|---|
+| Início da reprodução | `PLAYER_STATE_STARTED` | Landscape | Landscape |
+| Pausa da reprodução | `PLAYER_STATE_PAUSED` | Portrait | Portrait |
+| Parada da reprodução | `PLAYER_STATE_STOPPED` | Portrait | Portrait |
+
+Durante os testes, também foram observadas notificações relacionadas ao encerramento e à liberação do player.
+
+### 7.2 Logs de Execução
+
+Os logs abaixo ilustram o fluxo observado durante os testes, desde a identificação do evento de reprodução até a solicitação de mudança de orientação.
+
+**Início da reprodução:**
+
+```text
+VIDEO STARTED
+Video playback state: true
+Video rotation listener registered
+Video rotation listener called
+Requesting Landscape orientation
+```
+
+**Pausa ou encerramento da reprodução:**
+
+```text
+VIDEO PAUSED
+Video playback state: false
+Video rotation listener called
+Requesting Portrait orientation
+```
+
+### 7.3 Limitações da Validação
+
+Embora os testes com Gallery tenham apresentado o comportamento esperado, a validação ainda não cobre todos os cenários possíveis.
+
+Os seguintes pontos permanecem pendentes:
+
+- Testar a solução em outros aplicativos de vídeo, incluindo YouTube.
+- Verificar o comportamento com a rotação automática ativada e desativada.
+- Avaliar a interação com aplicativos que solicitam explicitamente uma orientação específica.
+- Verificar o comportamento em diferentes situações do ciclo de vida do player, incluindo sua liberação.
+
+Portanto, os resultados apresentados demonstram o funcionamento nos cenários testados com Gallery, mas ainda não permitem afirmar compatibilidade geral com todos os aplicativos de vídeo.
+## 8. Próximas Etapas
+
+Após os testes iniciais com o aplicativo Gallery, algumas atividades ainda precisam ser realizadas para ampliar a validação da solução e avaliar sua compatibilidade com outros dispositivos e aplicativos.
+
+As próximas etapas incluem:
+
+1. **Portabilidade para o Moto G100:** integrar e adaptar a implementação ao dispositivo de destino.
+2. **Validação dos cenários de reprodução:** testar os eventos de início, pausa, parada e liberação do player.
+3. **Testes com outros aplicativos:** verificar o comportamento com YouTube e outros aplicativos que reproduzem vídeos.
+4. **Verificação da rotação automática:** avaliar o funcionamento da solução com a rotação automática ativada e desativada.
+5. **Compatibilidade com solicitações de orientação dos aplicativos:** verificar como a implementação se comporta quando um aplicativo solicita explicitamente uma orientação específica.
+6. **Atualização da documentação:** registrar os resultados dos testes, eventuais ajustes realizados e limitações identificadas durante a validação.
+
+Essas atividades permitirão avaliar a estabilidade da implementação em diferentes cenários de uso e identificar possíveis ajustes necessários antes de considerar a solução concluída.
+## 9. Conclusão
+
+Este trabalho apresentou o desenvolvimento de uma solução de rotação contextual de tela no AOSP Android 14, integrando informações sobre o estado da reprodução de vídeo ao fluxo de gerenciamento de orientação do display.
+
+A implementação conecta os eventos de atividade dos players ao `VideoPlaybackStateService` e ao Window Manager, permitindo que o estado de reprodução seja considerado na solicitação de orientação da tela.
+
+Nos testes iniciais realizados com o aplicativo Gallery, foi observado o comportamento esperado: a reprodução do vídeo solicita a orientação Landscape, enquanto a pausa e a parada solicitam Portrait.
+
+Apesar dos resultados iniciais, a validação ainda precisa ser ampliada para outros aplicativos e dispositivos. A portabilidade para o Moto G100, os testes com YouTube e outros aplicativos de vídeo e a avaliação de diferentes configurações de rotação automática permanecem como próximas etapas.
+
+Assim, o trabalho estabelece uma implementação inicial funcional nos cenários testados com Gallery, além de uma base para a continuidade dos testes e o aprimoramento da solução.
