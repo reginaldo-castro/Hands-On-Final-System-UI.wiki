@@ -125,3 +125,64 @@ Entre os eventos investigados estão:
 Esses eventos permitem identificar mudanças no ciclo de reprodução do player.
 
 A implementação utiliza essas informações para alimentar o fluxo de estado de vídeo. O comportamento exato depende dos eventos recebidos e do tratamento implementado no código.
+
+### 5.2 VideoPlaybackStateService.java
+
+Foi criado o arquivo:
+
+`frameworks/base/services/core/java/com/android/server/audio/VideoPlaybackStateService.java`
+
+Sua finalidade é centralizar a comunicação do estado de reprodução de vídeo com o componente interessado em reagir a essa mudança.
+
+O serviço não é responsável, por si só, por executar a rotação física do display. Ele mantém ou propaga o estado e notifica um listener registrado.
+
+#### 5.2.1 O que é um Listener?
+
+Um listener é um mecanismo pelo qual um componente recebe uma notificação quando determinado evento acontece.
+
+Neste projeto, o funcionamento pode ser comparado a uma campainha:
+
+1. O estado da reprodução muda.
+2. O serviço notifica o listener.
+3. O componente interessado recebe a notificação.
+4. O fluxo de gerenciamento de janelas trata a solicitação de orientação.
+
+O listener comunica a mudança, mas não representa todo o mecanismo de rotação.
+
+Para representar essa notificação, foi utilizada a seguinte interface:
+
+```java
+public interface VideoRotationListener {
+    void onVideoRotationChanged(boolean playing);
+}
+```
+
+O parâmetro `playing` representa o estado recebido:
+
+- `true`: o vídeo está sendo considerado em reprodução.
+- `false`: o vídeo não está sendo considerado em reprodução.
+
+Dessa forma, os componentes interessados podem reagir às mudanças de estado.
+
+#### 5.2.2 Atualização do Estado e Notificação
+
+Quando ocorre uma mudança no estado de reprodução, o serviço atualiza o valor armazenado e notifica o listener registrado.
+
+O método utilizado para essa atualização segue a seguinte estrutura:
+
+```java
+public static void setVideoPlaying(boolean playing) {
+    mVideoPlaying = playing;
+
+    if (mListener != null) {
+        mListener.onVideoRotationChanged(playing);
+    }
+}
+```
+
+O método realiza duas operações principais:
+
+1. Atualiza a variável `mVideoPlaying` com o novo estado de reprodução.
+2. Verifica se existe um listener registrado e, em caso positivo, envia a notificação com o estado atualizado.
+
+Esse mecanismo permite que o componente responsável pelo gerenciamento de janelas receba as mudanças de estado e encaminhe a solicitação de orientação correspondente.
