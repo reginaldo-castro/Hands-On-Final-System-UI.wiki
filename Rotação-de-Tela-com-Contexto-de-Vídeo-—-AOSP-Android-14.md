@@ -96,7 +96,7 @@ Orientação do Display
 ### 4.2 Responsabilidades dos Componentes
 
 | Componente | Responsabilidade |
-| :--- | :--- |
+|---|---|
 | PlaybackActivityMonitor | Receber eventos de atividade dos players. |
 | VideoPlaybackStateService | Manter e propagar o estado de reprodução de vídeo e notificar o listener. |
 | IWindowManager.aidl | Declarar a interface de comunicação com o Window Manager. |
