@@ -16,11 +16,6 @@ This wiki documents our research, development process, implementation decisions,
 Behind this project is a team of four members who collaborated to explore, research, and implement customizations to the Android system.
 
 <img width="856" height="472" alt="image" src="https://github.com/user-attachments/assets/7db0ac67-f330-46ce-aff5-314c04f10dee" />
-![alt](url)
-[Insert the team image here]
-
-
-
 
 ---
 
