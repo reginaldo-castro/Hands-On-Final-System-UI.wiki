@@ -36,6 +36,7 @@ Nesse arquivo, foram definidos os idiomas desejados por meio das seguintes confi
 ```makefile
 PRODUCT_LOCALES := pt_BR en_US
 CUSTOM_LOCALES :=
+```
 
 ## 2.2 Correção do pacote WebView
 
