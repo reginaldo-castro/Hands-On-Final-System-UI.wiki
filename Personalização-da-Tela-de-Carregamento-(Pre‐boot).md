@@ -151,6 +151,7 @@ A solução foi definir explicitamente o fuso horário brasileiro no código C++
 ```cpp
 setenv("TZ", "BRT3", 1);
 tzset();
+```
 
 ## 5.5 Tentativa de organização dos arquivos em `vendor/devtitans`
 
@@ -204,3 +205,57 @@ A barra de progresso apresenta uma animação de pulso e altera automaticamente 
 - Laranja: de 20% a 49%.
 - Azul-ciano: de 50% a 79%.
 - Verde: a partir de 80%.
+# 6. Arquivos Modificados
+
+Esta seção apresenta os principais arquivos utilizados na implementação da personalização da tela de carregamento (*Pre-boot*) do Moto G100, suas localizações e respectivas responsabilidades.
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `device/motorola/nio/lineage_nio.mk` | Restringe os idiomas incluídos na compilação do sistema a Português (Brasil) (`pt_BR`) e Inglês (Estados Unidos) (`en_US`). |
+| `system/core/healthd/healthd_draw.h` | Declara a superfície gráfica `walle_surf_`, utilizada para armazenar a sequência de quadros da animação do Wall-E. |
+| `system/core/healthd/healthd_draw.cpp` | Implementa o dashboard personalizado, realiza a leitura do sensor de temperatura, configura o fuso horário UTC-3 e recorta os 22 quadros da animação do Wall-E. |
+| `vendor/lineage/charger/Android.bp` | Configura a instalação do arquivo `walle.png` nas partições `product` e `vendor` do Moto G100. |
+| `vendor/lineage/charger/animation.txt` | Ativa a fonte do relógio por meio da configuração `clock_display` e define o intervalo de atualização da animação em 100 ms por quadro. |
+| `vendor/lineage/charger/{mdpi..xxxhdpi}/percent_font.png` | Contém a grade da fonte Beatles, organizada em 96 colunas e duas linhas, no formato de escala de cinza de um canal. |
+| `vendor/lineage/charger/{mdpi..xxxhdpi}/walle.png` | Armazena a sequência vertical dos 22 quadros da animação do Wall-E, convertida para o formato RGB de três canais. |
+| `scripts/generate_minui_font.py` | Converte a fonte original `.otf` para o formato de grade de caracteres aceito pela biblioteca `minui`. |
+| `scripts/generate_walle_anim.py` | Extrai os 22 quadros do arquivo `wall_e.gif` e gera as sequências verticais de imagens para cada resolução. |
+| `install.sh` | Automatiza a cópia dos arquivos modificados para seus respectivos diretórios na árvore do LineageOS. |
+
+Os arquivos específicos da implementação foram organizados no diretório externo `devtitans_mod`, acompanhado do script `install.sh`, para facilitar a instalação das modificações no código-fonte do LineageOS.
+# 7. Testes e Validação
+
+Após a implementação das modificações, foram realizados testes no Motorola Moto G100 para verificar o funcionamento da tela de carregamento personalizada no ambiente Pre-boot.
+
+A validação considerou os seguintes aspectos:
+
+- **Exibição da interface:** verificação do título DevTITANS, do relógio e da organização dos elementos no dashboard.
+- **Animação do Wall-E:** confirmação da reprodução contínua dos 22 quadros, com intervalo de atualização de 100 ms.
+- **Informações da bateria:** verificação da exibição da porcentagem e do funcionamento da barra de progresso.
+- **Temperatura:** confirmação da leitura do valor disponibilizado pelo sensor em `/sys/class/power_supply/battery/temp` e sua conversão para graus Celsius.
+- **Cores da barra de progresso:** verificação da alteração das cores de acordo com o nível de carga da bateria.
+- **Relógio:** validação da exibição do horário com o fuso configurado para UTC-3.
+
+Os testes permitiram verificar a integração dos elementos personalizados com o mecanismo de carregamento do dispositivo, considerando as limitações gráficas e de memória do ambiente Pre-boot.
+# 8. Instalação e Reprodução
+
+Para instalar a personalização da tela de carregamento, foi criado o diretório externo `devtitans_mod`, contendo os arquivos modificados e o script `install.sh`.
+
+O script automatiza a cópia dos arquivos para seus respectivos diretórios na árvore do LineageOS, evitando a necessidade de realizar manualmente cada operação de instalação.
+
+Após a instalação das modificações e a compilação da imagem do sistema para o Moto G100, a validação da interface pode ser realizada conectando o dispositivo à energia enquanto ele está desligado.
+
+Nesse estado, o ambiente Pre-boot é iniciado e apresenta o dashboard personalizado, com o título DevTITANS, o relógio, a animação do Wall-E, a porcentagem e a temperatura da bateria, além da barra de progresso.
+
+A reprodução da animação ocorre continuamente, utilizando os 22 quadros armazenados em `walle.png` e o intervalo de atualização configurado em `animation.txt`.
+# 9. Conclusão e Próximas Etapas
+
+O desenvolvimento da personalização da tela de carregamento do Moto G100 permitiu substituir a interface convencional do ambiente Pre-boot por um dashboard com a identidade visual do DevTITANS.
+
+A solução final integra o título do projeto, o relógio com fuso horário UTC-3, a animação do Wall-E, as informações de porcentagem e temperatura da bateria e uma barra de progresso com cores dinâmicas.
+
+Durante o desenvolvimento, a equipe precisou adaptar imagens e fontes às limitações da biblioteca `minui`, investigar os diretórios utilizados pelo dispositivo para carregar os recursos gráficos e otimizar a animação para reduzir o consumo de memória.
+
+A implementação demonstra como é possível personalizar a experiência de carregamento mesmo em um ambiente anterior à inicialização completa do Android, utilizando recursos gráficos básicos e modificações no código C++ do sistema.
+
+Como continuidade do trabalho, podem ser consideradas melhorias na organização dos arquivos da implementação, na otimização dos recursos gráficos e na adaptação da solução para outros dispositivos compatíveis.
