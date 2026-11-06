@@ -17,6 +17,8 @@ Behind this project is a team of four members who collaborated to explore, resea
 
 <img width="856" height="472" alt="image" src="https://github.com/user-attachments/assets/7db0ac67-f330-46ce-aff5-314c04f10dee" />
 
+**Orientador:** Prof. Eduardo Souto
+
 ---
 
 ## Happy Reading!
