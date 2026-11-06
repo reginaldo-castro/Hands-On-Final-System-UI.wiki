@@ -150,3 +150,56 @@ A solução foi definir explicitamente o fuso horário brasileiro no código C++
 ```cpp
 setenv("TZ", "BRT3", 1);
 tzset();
+
+## 5.5 Tentativa de organização dos arquivos em `vendor/devtitans`
+
+Após a implementação inicial estar funcionando, a equipe tentou reorganizar os arquivos em um diretório separado, denominado `vendor/devtitans`, com o objetivo de reduzir as modificações diretas nos arquivos originais do LineageOS.
+
+Entretanto, essa abordagem apresentou dois problemas durante a compilação:
+
+1. **Conflito de regras de instalação:** dois locais diferentes tentavam instalar arquivos no mesmo diretório de recursos do carregador, causando conflitos no sistema de compilação.
+2. **Consumo excessivo de memória:** a criação de diretórios adicionais de *overlays* globais fez com que o sistema de compilação reconstruísse diversos aplicativos. Após aproximadamente 54 minutos, a memória RAM disponível (15,4 GB) foi esgotada durante a compilação do aplicativo Photopicker.
+
+Diante desses problemas, a equipe desfez a reorganização em `vendor/devtitans` e retornou à abordagem direta nos diretórios `system/core/healthd/` e `vendor/lineage/charger/`.
+
+Para organizar a entrega sem manter os arquivos de instalação misturados à árvore principal do LineageOS, foi criado o diretório externo `devtitans_mod`, contendo os arquivos modificados e um script `install.sh` para copiá-los aos respectivos destinos.
+
+## 5.6 Animação final do Wall-E e dashboard minimalista
+
+Na versão final, a equipe substituiu a imagem estática do Wall-E por uma animação em loop e reformulou a interface de carregamento.
+
+### 5.6.1 Conversão do GIF em *sprite sheet*
+
+Como o ambiente Pre-boot não oferece suporte direto à reprodução de arquivos GIF, foi criado o script `scripts/generate_walle_anim.py` para converter a animação original em uma sequência de imagens compatível com a biblioteca `minui`.
+
+O processo consistiu em:
+
+- Extrair os 22 quadros do arquivo `wall_e.gif`.
+- Definir o fundo das imagens em preto.
+- Organizar os quadros verticalmente em uma única imagem chamada `walle.png`.
+- Utilizar essa imagem como uma sequência de quadros (*sprite sheet*).
+
+No arquivo `vendor/lineage/charger/animation.txt`, o intervalo de atualização foi ajustado de 750 ms para 100 ms por quadro, correspondendo a aproximadamente 10 quadros por segundo.
+
+No código `healthd_draw.cpp`, a altura total da imagem é dividida pelo número de quadros. A cada atualização, um contador avança de 0 a 21, permitindo recortar e desenhar o quadro correspondente na tela. Esse processo reproduz a animação continuamente.
+
+### 5.6.2 Desenvolvimento do dashboard minimalista
+
+Com a animação do Wall-E em destaque, a equipe reformulou a função `draw_battery()` em `healthd_draw.cpp`, substituindo o antigo círculo de bateria por um painel organizado em três áreas:
+
+- **Cabeçalho:** apresenta o título DevTITANS centralizado, uma linha horizontal e o relógio.
+- **Área central:** exibe a animação do Wall-E com seus 22 quadros.
+- **Painel inferior:** apresenta a porcentagem da bateria, a temperatura e uma barra de progresso horizontal.
+
+A temperatura é obtida diretamente do sensor físico do dispositivo, por meio do arquivo:
+
+`/sys/class/power_supply/battery/temp`
+
+O valor retornado pelo sensor é expresso em décimos de grau Celsius. Por exemplo, o valor `325` corresponde a 32,5 °C.
+
+A barra de progresso apresenta uma animação de pulso e altera automaticamente sua cor conforme o nível da bateria:
+
+- Vermelho: abaixo de 20%.
+- Laranja: de 20% a 49%.
+- Azul-ciano: de 50% a 79%.
+- Verde: a partir de 80%.
